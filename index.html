@@ -452,7 +452,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="find">
-    <form class="wrap search" id="search" role="search">
+    <form class="wrap search" id="search" role="search" autocomplete="off">
       <label>OPERACIÓN
         <select name="op"><option value="">Todas</option><option value="venta">Comprar</option><option value="alquiler">Alquilar</option></select>
       </label>
@@ -1130,12 +1130,16 @@ function intro() {
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   filters.op = b.dataset.op; document.querySelector('#search [name=op]').value = filters.op; track('filtrar_operacion', {operacion: filters.op || 'todas'}); render();
 }));
-document.getElementById('search').addEventListener('submit', e => {
+const searchForm = document.getElementById('search');
+// Lo que muestran los desplegables es siempre lo que se filtra (antes había que tocar "Buscar" para que aplicara).
+function aplicarFiltros() { Object.keys(filters).forEach(k => filters[k] = searchForm.elements[k].value); render(); }
+searchForm.addEventListener('change', aplicarFiltros);
+// Logo / Inicio: vuelve a mostrar todas las propiedades.
+document.querySelectorAll('a.logo').forEach(a => a.addEventListener('click', () => { searchForm.reset(); aplicarFiltros(); }));
+searchForm.addEventListener('submit', e => {
   e.preventDefault();
-  const f = new FormData(e.target);
-  filters.op = f.get('op'); filters.tipo = f.get('tipo'); filters.zona = f.get('zona'); filters.dorm = f.get('dorm'); filters.entrega = f.get('entrega');
+  aplicarFiltros();
   track('buscar', {operacion: filters.op || 'todas', tipo: filters.tipo || 'todos', barrio: filters.zona || 'todos', dormitorios: filters.dorm || 'todos', entrega: filters.entrega || 'todas'});
-  render();
   scrollToEl(document.getElementById('propiedades'));
 });
 
