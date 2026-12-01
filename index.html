@@ -251,6 +251,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .p-hero .tag{position:static;display:inline-block;margin-bottom:1.2rem}
   .back{position:absolute;z-index:2;top:calc(var(--header) + 18px);left:var(--gutter);display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1rem .55rem .8rem;border-radius:999px;background:rgba(15,16,15,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:.85rem;font-weight:600;transition:transform 160ms var(--ease-out)}
   .back:active{transform:scale(.97)}
+  .p-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.6rem}
+  .p-hero .btn.share{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .back svg{width:16px;height:16px;stroke:currentColor}
   .facts{display:flex;flex-wrap:wrap;margin-top:clamp(24px,3vw,36px);border-top:1px solid rgba(255,255,255,.28)}
   .facts div{padding:1rem 2.4rem 0 0}
@@ -621,6 +623,8 @@ const D = {
   'Todas': ['All', 'Todas'],
   'Todos': ['All', 'Todos'],
   'ENTREGA': ['DELIVERY', 'ENTREGA'],
+  'Compartir': ['Share', 'Compartilhar'],
+  '¡Link copiado!': ['Link copied!', 'Link copiado!'],
   'Entrega inmediata': ['Ready to move in', 'Entrega imediata'],
   'En obra': ['Under construction', 'Em construção'],
   '4 o más': ['4 or more', '4 ou mais'],
@@ -943,6 +947,7 @@ const I = {
   area: icon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'),
   left: icon('<path d="m15 18-6-6 6-6"/>'),
   right: icon('<path d="m9 18 6-6-6-6"/>'),
+  share: icon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),
   expand: icon('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),
   close: icon('<path d="M18 6 6 18M6 6l12 12"/>'),
   wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zm8.3-18.1C18.1 1.5 15.1.2 12 .2 5.5.2.2 5.5.2 12c0 2.1.5 4.1 1.6 5.9L.1 24l6.3-1.6c1.7.9 3.7 1.4 5.6 1.4 6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.5-8.3z"/></svg>',
@@ -1161,7 +1166,10 @@ function showProp(p) {
         ${norm(p.estado) === 'reservada' || cerrada(p) ? tagDe(p) : ''}
         <h1 class="display" tabindex="-1">${esc(titulo)}</h1>
         <div class="facts">${facts.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
-        ${fs.length ? `<button type="button" class="btn" data-full style="margin-top:1.6rem">${I.expand}${fs.length > 1 ? t('Ver las {n} fotos', {n: fs.length}) : t('Ver la foto')}</button>` : ''}
+        <div class="p-acts">
+          ${fs.length ? `<button type="button" class="btn" data-full>${I.expand}${fs.length > 1 ? t('Ver las {n} fotos', {n: fs.length}) : t('Ver la foto')}</button>` : ''}
+          <button type="button" class="btn share" data-share>${I.share}<span>${t('Compartir')}</span></button>
+        </div>
       </div>
     </section>
     ${fs.length ? `<section style="padding-bottom:0"><div class="wrap">
@@ -1197,6 +1205,16 @@ function showProp(p) {
   const v = prop.querySelector('.viewer'); if (v) swipe(v);
   if (!cerrada(p)) booking(p);
   reveal(prop);
+}
+// Compartir: en el celular abre el menú del teléfono (WhatsApp, Instagram, etc.); en la compu copia el link.
+async function compartir(btn) {
+  const url = location.href.split('?')[0], titulo = document.querySelector('#prop h1')?.textContent || document.title;
+  track('compartir_propiedad', {propiedad: titulo});
+  if (navigator.share) { try { await navigator.share({title: titulo, text: `${titulo} – María Márquez Propiedades`, url}); } catch (e) {} return; }
+  const label = btn.querySelector('span');
+  try { await navigator.clipboard.writeText(url); label.textContent = t('¡Link copiado!'); }
+  catch (e) { return open(`https://wa.me/?text=${encodeURIComponent(titulo + ' ' + url)}`, '_blank', 'noopener'); } // sin portapapeles: por WhatsApp
+  setTimeout(() => { label.textContent = t('Compartir'); }, 2200);
 }
 function showHome(anchor) {
   const wasProp = !prop.hidden;
@@ -1271,6 +1289,8 @@ document.addEventListener('click', e => {
   if (t.closest('.pnav')) { track('cambiar_foto', {propiedad: shotsTitle, como: 'flecha'}); return setPhoto(cur + +t.closest('.pnav').dataset.dir); }
   const th = t.closest('.thumbs button');
   if (th) { track('cambiar_foto', {propiedad: shotsTitle, como: 'miniatura'}); return setPhoto(+th.dataset.i); }
+  const sh = t.closest('[data-share]');
+  if (sh) return compartir(sh);
   if (t.closest('[data-full]') || (t.matches('#prop .viewer .main') && !swiped)) { track('ver_fotos_pantalla_completa', {propiedad: shotsTitle}); return openLb(); }
   if (t.closest('#lb .x') || t === lb) closeLb();
   swiped = false;
