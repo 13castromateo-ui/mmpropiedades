@@ -1358,9 +1358,9 @@ function booking(p) {
     } else if (!st.date) {
       right = `<h3>${t('Elegí un día')}</h3><p class="hint">${t(st.loading ? 'Cargando los horarios disponibles…' : 'Los días en gris no tienen horarios libres.')}</p>`;
     } else {
-      const list = slots().map(t => {
-        const s = slotState(st.date, t);
-        return `<li><button type="button" data-t="${t}" aria-pressed="${st.time === t}"${s === 'ok' ? '' : ' disabled'}>${t}${s === 'ocupado' ? ` <small>${t('Ocupado')}</small>` : ''}</button></li>`;
+      const list = slots().map(h => {
+        const s = slotState(st.date, h);
+        return `<li><button type="button" data-t="${h}" aria-pressed="${st.time === h}"${s === 'ok' ? '' : ' disabled'}>${h}${s === 'ocupado' ? ` <small>${t('Ocupado')}</small>` : ''}</button></li>`;
       }).join('');
       const form = CALENDAR_URL && agenda && st.time ? `
         <form class="who" novalidate>
