@@ -1,0 +1,30 @@
+# Cada 6 horas lee la planilla de María y actualiza las páginas que leen Google y las IA:
+# propiedades/, sitemap.xml y llms.txt. También se puede correr a mano desde la pestaña Actions.
+name: Actualizar páginas para Google y las IA
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['scripts/geo.py', 'index.html']
+
+permissions:
+  contents: write
+
+concurrency: geo
+
+jobs:
+  geo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/geo.py
+      - name: Guardar cambios
+        run: |
+          git add propiedades sitemap.xml llms.txt
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar propiedades desde la planilla"
+          git push
