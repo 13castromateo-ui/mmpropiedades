@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-UY">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -796,7 +796,7 @@ function translatePage() {
 function setLang(l, user) {
   if (!LANGS.includes(l)) return;
   LANG = l;
-  document.documentElement.lang = l;
+  document.documentElement.lang = l === 'es' ? 'es-UY' : l;
   if (user) { try { localStorage.setItem('mm_lang', l); } catch (e) {} track('cambiar_idioma', {idioma: l}); }
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
   translatePage();
