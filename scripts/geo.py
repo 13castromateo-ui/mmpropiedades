@@ -72,9 +72,66 @@ one_line = lambda s: re.sub(r'\s+', ' ', str(s or '')).strip()
 
 def resumen(p):
     partes = [p.get('tipo'), 'en ' + p['barrio'] if p.get('barrio') else '', 'para ' + p['operacion'].lower() if p.get('operacion') else '']
-    datos = [f"{p['dormitorios']} dorm." if p.get('dormitorios') else '', f"{p['banos']} baños" if p.get('banos') else '',
+    datos = [f"{p['dormitorios']} dorm." if p.get('dormitorios') else '', f"{p['banos']} baño{'s' if p['banos'] != '1' else ''}" if p.get('banos') else '',
              f"{p['metros']} m²" if p.get('metros') else '']
     return one_line(' '.join(x for x in partes if x)) + (' · ' + ' · '.join(x for x in datos if x) if any(datos) else '')
+
+
+MARCA = 'María Márquez Propiedades'
+GA_ID = 'G-E20RTE13VD'  # el mismo que index.html
+
+
+def corta(s, n=155):
+    """Recorta a n caracteres: en la última oración completa si queda larga, si no en la última palabra con …"""
+    s = one_line(s)
+    if len(s) <= n: return s
+    cut = s[:n + 1]
+    fin = max(cut.rfind('. '), cut.rfind('! '), cut.rfind('? '))
+    if fin >= 90: return cut[:fin + 1]
+    return cut[:n].rsplit(' ', 1)[0].rstrip(' ,.;:') + '…'
+
+
+def num(s):  # 72.44 -> 72,44 (como se escribe en Uruguay)
+    return str(s or '').replace('.', ',')
+
+
+def dorm(p):
+    d = str(p.get('dormitorios') or '').strip()
+    if norm(d) == 'monoambiente': return 'monoambiente'
+    if not d.isdigit(): return ''
+    return f"{d} dormitorio{'s' if d != '1' else ''}"
+
+
+def es_emprendimiento(p):  # precio "Desde USD …" = varias unidades; los datos son de la más chica
+    return norm(p.get('precio')).startswith('desde')
+
+
+def nombre_propio(p):  # "Bellevue" sí; "Casa en Solymar próximo a la rambla" no (ya describe)
+    return not re.match(r'(apartamento|apto|casa|local|terreno|oficina|venta|alquiler)\b', norm(p['titulo']))
+
+
+def seo(p):
+    """(title, h1, meta, antetitulo) con la fórmula del cap. 5 de la guía."""
+    tipo, op, barrio = (p.get('tipo') or 'Propiedad').strip(), norm(p.get('operacion')), one_line(p.get('barrio'))
+    en_op = f" en {op}" if op in ('venta', 'alquiler') else ''
+    en_barrio = f" en {barrio}" if barrio else ''
+    d = dorm(p)
+    precio_txt = one_line(p.get('precio'))
+    desc = one_line(p.get('descripcion'))
+    if es_emprendimiento(p):
+        plural = {'apartamento': 'apartamentos', 'casa': 'casas'}.get(norm(tipo), norm(tipo))
+        base = f"{p['titulo']}: {plural}{en_op}{en_barrio}"
+        unidad = ' y '.join(x for x in [('monoambientes' if d == 'monoambiente' else d), f"{num(p['metros'])} m²" if p.get('metros') else ''] if x)
+        meta = f"Emprendimiento{en_barrio}. Unidades desde {unidad}, {precio_txt[0].lower() + precio_txt[1:]}. {desc}" if unidad else f"Emprendimiento{en_barrio}. {precio_txt}. {desc}"
+        return base, base, corta(meta), ''
+    base = f"{tipo}{' ' + d if d else ''}{en_op}{en_barrio}"
+    h1 = (f"{tipo} {d}" if d == 'monoambiente' else f"{tipo} de {d}" if d else tipo) + en_op + en_barrio
+    if nombre_propio(p): h1 += f": {p['titulo']}"
+    banos = p.get('banos', '')
+    datos = ', '.join(x for x in [d.capitalize() if d else '', f"{num(p['metros'])} m²" if p.get('metros') else '',
+                                  f"{banos} baño{'s' if banos != '1' else ''}" if banos else ''] if x)
+    meta = '. '.join(x for x in [datos, precio_txt if precio(p) else '', desc] if x)
+    return base, h1, corta(meta), ('' if nombre_propio(p) else p['titulo'])
 
 
 CSS = """body{margin:0;font-family:Montserrat,system-ui,sans-serif;color:#262726;background:#fafaf7;line-height:1.6}
@@ -90,31 +147,34 @@ h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.15;margin:.6rem 0}
 ul.list{padding:0;list-style:none}ul.list li{padding:.8rem 0;border-bottom:1px solid #e3e3dc}
 ul.list a{font-weight:700;color:#262726}
 a:focus-visible{outline:3px solid #5a7300;outline-offset:2px}
+.kicker{margin:.6rem 0 0;font-weight:600;color:#5c5d58}
 footer{color:#5c5d58;font-size:.9rem}"""
 
 
 def page(title, desc, path, body, ld):
     return f"""<!DOCTYPE html>
-<html lang="es">
+<html lang="es-UY">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
-<meta name="description" content="{e(desc[:160])}">
+<meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}{path}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="María Márquez Propiedades">
 <meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc[:200])}">
+<meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}{path}">
 <meta property="og:locale" content="es_UY">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA_ID}');</script>
 </head>
 <body>
-<header><a href="/">María Márquez Propiedades</a> · <a href="/propiedades/">Todas las propiedades</a></header>
+<header><a href="/">{MARCA}</a> · <a href="/propiedades/">Todas las propiedades</a></header>
 <main>
 {body}
 </main>
@@ -147,12 +207,13 @@ def ficha(p, contacto):
         ld['offers'] = {'@type': 'Offer', 'priceCurrency': pr[0], 'price': pr[1],
                         'businessFunction': 'http://purl.org/goodrelations/v1#LeaseOut' if 'alq' in norm(p.get('operacion')) else 'http://purl.org/goodrelations/v1#Sell'}
     hechos = ''.join(f'<li>{e(x)}</li>' for x in [p.get('operacion'), p.get('tipo'), p.get('barrio'),
-                     f"{p['dormitorios']} dormitorios" if p.get('dormitorios') else '', f"{p['banos']} baños" if p.get('banos') else '',
+                     dorm(p), f"{p['banos']} baño{'s' if p['banos'] != '1' else ''}" if p.get('banos') else '',
                      f"{p['metros']} m²" if p.get('metros') else '', p.get('estado')] if x)
     parrafos = ''.join(f'<p>{e(x)}</p>' for x in re.split(r'\n+', p.get('descripcion', '')) if x.strip())
     amen = [a.strip() for a in re.split(r'[,;\n]+', p.get('amenities', '')) if a.strip()]  # igual que la web
     wa = f"https://wa.me/{contacto['wa']}?text=" + urllib.parse.quote(f"Hola María, me interesa \"{p['titulo']}\".") if contacto['wa'] else ''
-    body = f"""<h1>{e(p['titulo'])}</h1>
+    titulo, h1, meta, ante = seo(p)
+    body = f"""{f'<p class="kicker">{e(ante)}</p>' if ante else ''}<h1>{e(h1)}</h1>
 <p class="price">{e(p.get('precio') or 'Consultar precio')}</p>
 <ul class="facts">{hechos}</ul>
 {f'<p>{e(one_line(p["ubicacion"]))}</p>' if p.get('ubicacion') else ''}
@@ -160,8 +221,7 @@ def ficha(p, contacto):
 {parrafos}
 {('<h2>Amenities</h2><ul>' + ''.join(f'<li>{e(a)}</li>' for a in amen) + '</ul>') if amen else ''}
 {('<div class="gal">' + ''.join(f'<img src="{e(u)}" alt="{e(p["titulo"])}, foto {i + 1}" loading="lazy">' for i, u in enumerate(imgs[:6])) + '</div>') if imgs else ''}"""
-    titulo = f"{p['titulo']} · {resumen(p)} | María Márquez Propiedades"
-    return url, page(titulo, desc, url, body, ld)
+    return url, titulo, meta, body, ld
 
 
 def main():
@@ -178,32 +238,52 @@ def main():
 
     out = os.path.join(ROOT, 'propiedades')
     os.makedirs(out, exist_ok=True)
+    # lastmod real: se conserva la fecha anterior salvo que la página haya cambiado
+    try:
+        viejo_map = dict(re.findall(r'<loc>' + re.escape(SITE) + r'(\S+?)</loc><lastmod>([\d-]+)</lastmod>',
+                                    open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read()))
+    except OSError:
+        viejo_map = {}
+    viejas = {}
     for f in os.listdir(out):  # borra las páginas de propiedades que ya no están
         if f.endswith('.html'):
+            viejas['/propiedades/' + ('' if f == 'index.html' else f)] = open(os.path.join(out, f), encoding='utf-8').read()
             os.remove(os.path.join(out, f))
-    urls = []
+    hoy = date.today().isoformat()
+    lastmod = {}
+
+    def guardar(url, doc):
+        lastmod[url] = viejo_map.get(url, hoy) if viejas.get(url) == doc else hoy
+        write((url + 'index.html' if url.endswith('/') else url).lstrip('/'), doc)
+
+    fichas = []
     for p in props:
         suelta = os.path.join(ROOT, p['slug'] + '.html')  # shortcut: limpia páginas subidas por error a la raíz; se puede borrar después
         if os.path.exists(suelta):
             os.remove(suelta)
-        url, doc = ficha(p, contacto)
-        write(url.lstrip('/'), doc)
+        fichas.append((p, *ficha(p, contacto)))
+    todos = [f[2] for f in fichas]
+    urls = []
+    for p, url, titulo, meta, body, ld in fichas:
+        if todos.count(titulo) > 1:  # dos fichas con el mismo title: se suma el nombre para que cada una sea única
+            titulo += f" · {p['titulo']}"
+        guardar(url, page(f'{titulo} | {MARCA}', meta, url, body, ld))
         urls.append((url, p))
 
     items = ''.join(f'<li><a href="{e(u)}">{e(p["titulo"])}</a><br>{e(resumen(p))} · {e(one_line(p.get("precio")) or "Consultar")}</li>' for u, p in urls)
     lista_ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Propiedades de María Márquez Propiedades',
                 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': SITE + u, 'name': p['titulo']} for i, (u, p) in enumerate(urls)]}
-    write('propiedades/index.html', page(
+    guardar('/propiedades/', page(
         'Propiedades en venta y alquiler en Montevideo y Ciudad de la Costa | María Márquez Propiedades',
         f'{len(urls)} casas y apartamentos en venta y alquiler en Montevideo y Ciudad de la Costa, con asesoramiento personal de María Márquez.',
         '/propiedades/', f'<h1>Propiedades en venta y alquiler</h1><p>{len(urls)} propiedades disponibles en Montevideo y Ciudad de la Costa.</p><ul class="list">{items}</ul>',
         lista_ld))
 
-    hoy = date.today().isoformat()
-    locs = ['/', '/propiedades/'] + [u for u, _ in urls]
-    write('sitemap.xml',
+    locs = ['/propiedades/'] + [u for u, _ in urls]
+    write('sitemap.xml',  # el inicio va sin lastmod: lo arma index.html, no este script
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{hoy}</lastmod></url>\n' for u in locs) + '</urlset>\n')
+        f'  <url><loc>{SITE}/</loc></url>\n'
+        + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{lastmod[u]}</lastmod></url>\n' for u in locs) + '</urlset>\n')
 
     sobre = one_line(datos.get('sobremi'))
     lineas = [f'- [{p["titulo"]}]({SITE}{u}): {resumen(p)} · {one_line(p.get("precio")) or "Consultar"}' for u, p in urls]
