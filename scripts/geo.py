@@ -151,13 +151,36 @@ a:focus-visible{outline:3px solid #5a7300;outline-offset:2px}
 footer{color:#5c5d58;font-size:.9rem}"""
 
 
-def page(title, desc, path, body, ld):
+def destacadas_en_inicio(urls):
+    """Escribe las destacadas dentro de la grilla de index.html, entre <!--destacadas…--> y <!--/destacadas-->.
+    Google las lee sin ejecutar JavaScript; al cargar, la web reemplaza la grilla con todas las propiedades."""
+    ruta = os.path.join(ROOT, 'index.html')
+    doc = open(ruta, encoding='utf-8').read()
+    m = re.search(r'(<!--destacadas[^>]*-->)(.*?)(<!--/destacadas-->)', doc, re.S)
+    if not m:
+        print('index.html no tiene la marca <!--destacadas-->: no escribo las destacadas')
+        return
+    abiertas = [(u, p) for u, p in urls if norm(p.get('estado')) not in ('vendida', 'alquilada')]  # igual que cerrada() de la web
+    elegidas = [(u, p) for u, p in abiertas if norm(p.get('destacada')).startswith('si')] or abiertas[:6]
+    tarjetas = ''.join(
+        f'<article class="card"><div class="ph">'
+        + (f'<img src="{e(fotos(p)[0].replace("=w1200", "=w800"))}" alt="{e(p["titulo"])}" loading="lazy">' if fotos(p) else '')
+        + f'</div><div class="body"><div class="top"><h3><a href="{e(u)}">{e(p["titulo"])}</a></h3>'
+        f'<span class="price">{e(one_line(p.get("precio")) or "Consultar")}</span></div>'
+        f'<div class="meta">{e(" · ".join(x for x in [p.get("tipo"), p.get("barrio")] if x))}</div></div></article>'
+        for u, p in elegidas)
+    nuevo = doc[:m.start(2)] + tarjetas + doc[m.end(2):]
+    if nuevo != doc:
+        write('index.html', nuevo)
+
+
+def page(title, desc, path, body, ld, noindex=False):
     return f"""<!DOCTYPE html>
 <html lang="es-UY">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title>
+<title>{e(title)}</title>{chr(10) + '<meta name="robots" content="noindex, follow">' if noindex else ''}
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}{path}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -277,9 +300,10 @@ def main():
         'Propiedades en venta y alquiler en Montevideo y Ciudad de la Costa | María Márquez Propiedades',
         f'{len(urls)} casas y apartamentos en venta y alquiler en Montevideo y Ciudad de la Costa, con asesoramiento personal de María Márquez.',
         '/propiedades/', f'<h1>Propiedades en venta y alquiler</h1><p>{len(urls)} propiedades disponibles en Montevideo y Ciudad de la Costa.</p><ul class="list">{items}</ul>',
-        lista_ld))
+        lista_ld, noindex=True))  # el listado sirve para que Google y las IA encuentren las fichas, pero en Google tiene que aparecer el inicio
 
-    locs = ['/propiedades/'] + [u for u, _ in urls]
+    destacadas_en_inicio(urls)
+    locs = [u for u, _ in urls]
     write('sitemap.xml',  # el inicio va sin lastmod: lo arma index.html, no este script
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f'  <url><loc>{SITE}/</loc></url>\n'
