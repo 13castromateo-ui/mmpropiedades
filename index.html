@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>María Márquez Propiedades | Inmobiliaria en Montevideo</title>
+<title>María Márquez Propiedades | Inmobiliaria en Montevideo y Ciudad de la Costa</title>
 <meta name="description" content="Compra, venta y alquiler de casas y apartamentos en Montevideo y Ciudad de la Costa. Tasaciones y asesoramiento personal, con 11 años de experiencia.">
 <link rel="canonical" href="https://mariamarquez.com.uy/">
 <!-- ícono de la marca -->
@@ -485,7 +485,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <button type="button" aria-pressed="false" data-op="alquiler">Alquiler</button>
         </div>
       </div>
-      <div class="grid" id="grid"><div class="empty">Cargando propiedades…</div></div>
+      <div class="grid" id="grid"><!--destacadas: las escribe scripts/geo.py para Google; la web las reemplaza al cargar--><article class="card"><div class="ph"><img src="https://lh3.googleusercontent.com/d/1fbf_tZqOnyy-RlxJA_bkW6PcZWtZi-sd=w800" alt="Apartamento en pleno Punta Carretas" loading="lazy"></div><div class="body"><div class="top"><h3><a href="/propiedades/apartamento-en-pleno-punta-carretas.html">Apartamento en pleno Punta Carretas</a></h3><span class="price">USD 350.000</span></div><div class="meta">Apartamento · Punta Carretas</div></div></article><article class="card"><div class="ph"><img src="https://lh3.googleusercontent.com/d/1m9xmvQOYn1SjxVc1tZcyXkK7zvJGM3h4=w800" alt="Costanera Village" loading="lazy"></div><div class="body"><div class="top"><h3><a href="/propiedades/costanera-village.html">Costanera Village</a></h3><span class="price">Desde USD409.500</span></div><div class="meta">Apartamento · Barra de Carrasco</div></div></article><article class="card"><div class="ph"><img src="https://lh3.googleusercontent.com/d/1PJG46OfDspTqJGkJi41AD7IXhpOUAd0Y=w800" alt="Apartamento Calle Carace" loading="lazy"></div><div class="body"><div class="top"><h3><a href="/propiedades/apartamento-calle-carace.html">Apartamento Calle Carace</a></h3><span class="price">USD 368.000</span></div><div class="meta">Apartamento · Villa Biarritz</div></div></article><article class="card"><div class="ph"><img src="https://lh3.googleusercontent.com/d/15FYbPwpKN2xmUCs5n0VtP4BRMe7XPbiM=w800" alt="Hermosa Casa en Lagomar Sur" loading="lazy"></div><div class="body"><div class="top"><h3><a href="/propiedades/hermosa-casa-en-lagomar-sur.html">Hermosa Casa en Lagomar Sur</a></h3><span class="price">USD 520.000</span></div><div class="meta">Casa · Lagomar</div></div></article><article class="card"><div class="ph"><img src="https://lh3.googleusercontent.com/d/1xJ35Jjxbb8mHyIMmRlgMmX_cqn_563NO=w800" alt="Winks Américas" loading="lazy"></div><div class="body"><div class="top"><h3><a href="/propiedades/winks-americas.html">Winks Américas</a></h3><span class="price">Desde USD 270.300</span></div><div class="meta">Apartamento · Barra de Carrasco</div></div></article><!--/destacadas--></div>
     </div>
   </section>
 
@@ -1222,7 +1222,7 @@ function showHome(anchor) {
   const wasProp = !prop.hidden;
   prop.hidden = true; home.hidden = false; prop.innerHTML = '';
   if (lb.open) closeLb();
-  document.title = 'María Márquez Propiedades | Inmobiliaria en Montevideo';
+  document.title = 'María Márquez Propiedades | Inmobiliaria en Montevideo y Ciudad de la Costa';
   lenis?.resize();
   if (anim()) ScrollTrigger.refresh();
   if (anchor) scrollToEl(anchor, true);
