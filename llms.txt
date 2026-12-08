@@ -19,7 +19,7 @@ Acompaño a familias, propietarios e inversores en sus operaciones inmobiliarias
 - Asesoramiento: trámites, documentación, créditos hipotecarios y escribanía.
 - Visitas: se agendan desde la página de cada propiedad.
 
-## Propiedades disponibles (58, actualizado 2026-12-07)
+## Propiedades disponibles (60, actualizado 2026-12-08)
 
 - [Rotunda al Lago](https://mariamarquez.com.uy/propiedades/rotunda-al-lago.html): Apartamento en Ciudad de la Costa para venta · 1 dorm. · 1 baño · 22.1 m² · Desde USD 168.496
 - [Bellevue](https://mariamarquez.com.uy/propiedades/bellevue.html): Apartamento en Ciudad de la Costa para venta · 1 dorm. · 1 baño · 72.44 m² · Desde USD 238.000
@@ -67,7 +67,7 @@ Acompaño a familias, propietarios e inversores en sus operaciones inmobiliarias
 - [Urban Pagola](https://mariamarquez.com.uy/propiedades/urban-pagola.html): Apartamento en Pocitos para venta · Monoambiente dorm. · 1 baño · 33.91 m² · Desde USD 118.000
 - [Casa 3 dorm. Lagomar](https://mariamarquez.com.uy/propiedades/casa-3-dorm-lagomar.html): Casa en Lagomar para alquiler · 3 dorm. · 1 baño · 80 m² · 45.000
 - [Apartamento Calle Carace](https://mariamarquez.com.uy/propiedades/apartamento-calle-carace.html): Apartamento en Villa Biarritz para venta · 3 dorm. · 3 baños · 119 m² · USD 368.000
-- [Rubicon Punta Carretas](https://mariamarquez.com.uy/propiedades/rubicon-punta-carretas.html): Apartamento en Punta Carretas para alquiler · 1 dorm. · 1 baño · 42 m² · $36.000
+- [Rubicón Punta Carretas](https://mariamarquez.com.uy/propiedades/rubicon-punta-carretas.html): Apartamento en Punta Carretas para alquiler · 1 dorm. · 1 baño · 42 m² · $36.000
 - [Casa con Apto Independiente](https://mariamarquez.com.uy/propiedades/casa-con-apto-independiente.html): Casa en Malvín para venta · 4 dorm. · 2 baños · 300 m² · USD 398.000
 - [Apartamento 21 de Setiembre](https://mariamarquez.com.uy/propiedades/apartamento-21-de-setiembre.html): Apartamento en Punta Carretas para alquiler · 1 dorm. · 1 baño · 40 m² · $ 26.000
 - [Alquiler de Local Comercial](https://mariamarquez.com.uy/propiedades/alquiler-de-local-comercial.html): Local en Palermo para alquiler · 1 baño · 127 m² · $ 60.000
@@ -79,3 +79,5 @@ Acompaño a familias, propietarios e inversores en sus operaciones inmobiliarias
 - [Winks Américas](https://mariamarquez.com.uy/propiedades/winks-americas.html): Apartamento en Barra de Carrasco para venta · 2 dorm. · 1 baño · 53.2 m² · Desde USD 270.300
 - [Alquiler Apartamento Move Centro](https://mariamarquez.com.uy/propiedades/alquiler-apartamento-move-centro.html): Apartamento en Centro para alquiler · 2 dorm. · 1 baño · 59 m² · $37.500
 - [Venta Apartamento 21 de Setiembre](https://mariamarquez.com.uy/propiedades/venta-apartamento-21-de-setiembre.html): Apartamento en Punta Carretas para venta · 1 dorm. · 1 baño · 40 m² · USD 220.000
+- [Venta Casa con Piscina El Pinar](https://mariamarquez.com.uy/propiedades/venta-casa-con-piscina-el-pinar.html): Casa en Pinar para venta · 3 dorm. · 3 baños · 222 m² · USD 335.000
+- [Venta Casa en Lagomar a Estrenar](https://mariamarquez.com.uy/propiedades/venta-casa-en-lagomar-a-estrenar.html): Casa en Lagomar para venta · 2 dorm. · 1 baño · 63 m² · USD 175.000
