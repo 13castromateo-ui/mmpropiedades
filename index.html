@@ -628,6 +628,8 @@ const D = {
   'ENTREGA': ['DELIVERY', 'ENTREGA'],
   'Compartir': ['Share', 'Compartilhar'],
   'Descargar ficha': ['Download fact sheet', 'Baixar ficha'],
+  'Hola María, me interesa {p}': ['Hi María, I\'m interested in {p}', 'Olá María, tenho interesse em {p}'],
+  'Hola María, vi tu web y quería hacerte una consulta.': ['Hi María, I saw your website and have a question.', 'Olá María, vi seu site e queria fazer uma pergunta.'],
   'Precio': ['Price', 'Preço'],
   'Descripción': ['Description', 'Descrição'],
   'Comodidades': ['Amenities', 'Comodidades'],
@@ -1287,6 +1289,12 @@ ${fs.length > 1 ? `<section class="gal"><h2>${t('Fotos')}</h2><div>${fs.slice(1,
   const listo = () => Promise.all([w.document.fonts.ready, ...[...w.document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))]);
   Promise.race([listo(), new Promise(r => setTimeout(r, 8000))]).then(() => { w.focus(); w.print(); });
 }
+function waMsg() {
+  const p = !prop.hidden && propActual;
+  if (!p) return t('Hola María, vi tu web y quería hacerte una consulta.');
+  const precio = String(p.precio || '').replace(/\s*\n\s*/g, ' ');
+  return t('Hola María, me interesa {p}', {p: L(p, 'titulo')}) + (precio ? ` (${precio})` : '') + '.\n' + location.href.split('?')[0];
+}
 function showHome(anchor) {
   const wasProp = !prop.hidden;
   prop.hidden = true; home.hidden = false; prop.innerHTML = '';
@@ -1363,6 +1371,9 @@ document.addEventListener('click', e => {
   const sh = t.closest('[data-share]');
   if (sh) return compartir(sh);
   if (t.closest('[data-ficha]')) return ficha(propActual);
+  // Botón flotante de WhatsApp: el mensaje ya escrito dice qué propiedad está mirando (se arma al tocarlo, en su idioma).
+  const wa = t.closest('a.wa');
+  if (wa && waNumber) { wa.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMsg())}`; track('whatsapp_flotante', {propiedad: !prop.hidden && propActual ? propActual.titulo : ''}); }
   if (t.closest('[data-full]') || (t.matches('#prop .viewer .main') && !swiped)) { track('ver_fotos_pantalla_completa', {propiedad: shotsTitle}); return openLb(); }
   if (t.closest('#lb .x') || t === lb) closeLb();
   swiped = false;
