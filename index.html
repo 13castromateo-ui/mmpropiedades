@@ -627,6 +627,13 @@ const D = {
   'Todos': ['All', 'Todos'],
   'ENTREGA': ['DELIVERY', 'ENTREGA'],
   'Compartir': ['Share', 'Compartilhar'],
+  'Descargar ficha': ['Download fact sheet', 'Baixar ficha'],
+  'Precio': ['Price', 'Preço'],
+  'Descripción': ['Description', 'Descrição'],
+  'Comodidades': ['Amenities', 'Comodidades'],
+  'Fotos': ['Photos', 'Fotos'],
+  '¿Te interesa? Coordiná una visita con María.': ['Interested? Book a visit with María.', 'Tem interesse? Agende uma visita com a María.'],
+  'Ver todas las fotos y agendar visita': ['See all photos and book a visit', 'Ver todas as fotos e agendar visita'],
   '¡Link copiado!': ['Link copied!', 'Link copiado!'],
   'Entrega inmediata': ['Ready to move in', 'Entrega imediata'],
   'En obra': ['Under construction', 'Em construção'],
@@ -952,6 +959,7 @@ const I = {
   right: icon('<path d="m9 18 6-6-6-6"/>'),
   share: icon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),
   expand: icon('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),
+  download: icon('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'),
   close: icon('<path d="M18 6 6 18M6 6l12 12"/>'),
   wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zm8.3-18.1C18.1 1.5 15.1.2 12 .2 5.5.2.2 5.5.2 12c0 2.1.5 4.1 1.6 5.9L.1 24l6.3-1.6c1.7.9 3.7 1.4 5.6 1.4 6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.5-8.3z"/></svg>',
 };
@@ -1161,8 +1169,10 @@ searchForm.addEventListener('submit', e => {
 const home = document.getElementById('home'), prop = document.getElementById('prop');
 let homeY = 0;
 
+let propActual = null; // la que está abierta, para el botón "Descargar ficha"
 function showProp(p) {
   if (!home.hidden) homeY = scrollY;
+  propActual = p;
   const fs = fotosDe(p), am = amenities(p), titulo = L(p, 'titulo'), desc = String(L(p, 'descripcion')).split(/\n+/).filter(s => s.trim());
   const facts = [[t('PRECIO'), (p.precio || t('Consultar')) + (alqDe(p) && p.precio ? ' ' + t('/ mes') : '')], [t('DORMITORIOS'), norm(p.dormitorios).startsWith('mono') ? t('Monoambiente') : p.dormitorios],
     [t('BAÑOS'), p.banos], [t('SUPERFICIE'), num(p.metros) ? num(p.metros) + ' m²' : ''], [t('BARRIO'), p.barrio], [t('ENTREGA'), entregaDe(p) === 'obra' ? t('En obra') : entregaDe(p) ? t('Entrega inmediata') : '']].filter(f => f[1]);
@@ -1178,6 +1188,7 @@ function showProp(p) {
         <div class="p-acts">
           ${fs.length ? `<button type="button" class="btn" data-full>${I.expand}${fs.length > 1 ? t('Ver las {n} fotos', {n: fs.length}) : t('Ver la foto')}</button>` : ''}
           <button type="button" class="btn share" data-share>${I.share}<span>${t('Compartir')}</span></button>
+          ${cerrada(p) ? '' : `<button type="button" class="btn share" data-ficha>${I.download}<span>${t('Descargar ficha')}</span></button>`}
         </div>
       </div>
     </section>
@@ -1224,6 +1235,57 @@ async function compartir(btn) {
   try { await navigator.clipboard.writeText(url); label.textContent = t('¡Link copiado!'); }
   catch (e) { return open(`https://wa.me/?text=${encodeURIComponent(titulo + ' ' + url)}`, '_blank', 'noopener'); } // sin portapapeles: por WhatsApp
   setTimeout(() => { label.textContent = t('Compartir'); }, 2200);
+}
+// Ficha para imprimir o guardar en PDF, armada en el momento con los datos del Sheets.
+// Se abre en otra pestaña y, cuando cargan las fotos, abre "Imprimir" (ahí se elige "Guardar como PDF").
+const FICHA_CSS = `@page{size:A4;margin:14mm}*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0 auto;max-width:182mm;font:400 10pt/1.55 'Montserrat',Arial,sans-serif;color:#262726}h1,h2,p{margin:0}
+svg.i{width:15px;height:15px;flex:none;stroke:#5a7300}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:5mm;border-bottom:2px solid #A5CF00;margin-bottom:6mm}
+.logo{height:15mm;width:54mm;color:#262726}.contact{display:flex;flex-direction:column;align-items:flex-end;font-size:8.5pt;color:#62645f;line-height:1.45}.contact b{font-size:11pt;color:#262726}
+.hero{position:relative;height:88mm;border-radius:10px;overflow:hidden;background:#eeeee9}.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;top:4mm;left:4mm;background:#A5CF00;font-weight:700;font-size:8.5pt;text-transform:uppercase;letter-spacing:.08em;padding:1.5mm 4mm;border-radius:999px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;margin:6mm 0 4mm}
+.meta{font-size:8.5pt;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#5a7300}h1{font-size:20pt;line-height:1.2;font-weight:700;margin-top:1mm}
+.ubic{display:flex;gap:2mm;align-items:center;margin-top:2mm;color:#62645f;font-size:9pt}
+.price{flex:none;text-align:right;font-size:15pt;font-weight:700;background:#f6f6f2;border-radius:8px;padding:3mm 5mm;max-width:70mm}
+.price small{display:block;font-size:7.5pt;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#62645f}
+.feats{display:flex;flex-wrap:wrap;gap:3mm;list-style:none;padding:0;margin:0 0 6mm}.feats li{display:flex;align-items:center;gap:2mm;border:1px solid rgba(0,0,0,.12);border-radius:999px;padding:1.8mm 4mm;font-weight:600;font-size:9pt}
+h2{font-size:10pt;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2.5mm;padding-top:1mm}section{margin-bottom:6mm}.desc p+p{margin-top:2mm}
+.amen,.gal,.cta{break-inside:avoid}.amen ul{list-style:none;padding:0;margin:0;columns:3;column-gap:6mm}.amen li{display:flex;align-items:center;gap:2.5mm;break-inside:avoid;padding:1.2mm 0;font-size:9pt}
+.gal div{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}.gal img{width:100%;height:42mm;object-fit:cover;border-radius:6px;display:block;background:#eeeee9}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:6mm;background:#262726;color:#fff;border-radius:10px;padding:5mm 6mm}
+.cta div{flex:1;display:flex;flex-direction:column;gap:1mm}.cta b{font-size:11pt}.cta span{font-size:8.5pt;color:rgba(255,255,255,.75)}
+.cta a{flex:none;color:#A5CF00;text-decoration:none;font-weight:600;font-size:8.5pt;text-align:right}.cta u{color:#fff;font-weight:400;text-decoration:none}`;
+function ficha(p) {
+  const w = open('', '_blank'); // se abre ya, dentro del clic, para que el navegador no la bloquee
+  if (!w || !p) return;
+  track('descargar_ficha', {propiedad: p.titulo});
+  const ic = d => d.replace('<svg ', '<svg class="i" '), fs = fotosDe(p), am = amenities(p), titulo = L(p, 'titulo');
+  const desc = String(L(p, 'descripcion')).split(/\n+/).filter(s => s.trim());
+  const feats = [[I.bed, dormDe(p)], [I.bath, num(p.banos) ? `${p.banos} ${t(num(p.banos) > 1 ? 'baños' : 'baño')}` : ''],
+    [I.area, num(p.metros) ? `${String(+parseFloat(String(p.metros).replace(',', '.')).toFixed(2)).replace('.', ',')} m²` : ''],
+    [icon('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>'), entregaDe(p) === 'obra' ? t('En obra') : entregaDe(p) ? t('Entrega inmediata') : '']].filter(f => f[1]);
+  const ubic = String(p.ubicacion || '').split(/\n+/).map(s => s.trim()).filter(Boolean).join(' · ');
+  const url = location.href.split('?')[0], tel = document.querySelector('[data-campo="telefono"]')?.textContent.trim() || '099 291 347', mail = 'maria@mariamarquez.com.uy';
+  const precio = String(p.precio || t('Consultar')).replace(/\s*\n\s*/g, ' ') + (alqDe(p) && p.precio ? ' ' + t('/ mes') : '');
+  w.document.write(`<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><title>${esc(titulo)} · María Márquez Propiedades</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet"><style>${FICHA_CSS}</style></head><body>
+<svg width="0" height="0" style="position:absolute">${document.getElementById('mm-logo').outerHTML}</svg>
+<header class="top"><svg class="logo"><use href="#mm-logo"/></svg><div class="contact"><b>${esc(tel)}</b><span>${mail}</span><span>mariamarquez.com.uy</span></div></header>
+<div class="hero">${fs[0] ? `<img src="${esc(sized(fs[0], 1400))}" alt="">` : ''}<span class="tag">${t(alqDe(p) ? 'Alquiler' : 'Venta')}</span></div>
+<section class="head"><div><p class="meta">${esc(lugar(p))}</p><h1>${esc(titulo)}</h1>${ubic ? `<p class="ubic">${ic(icon('<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'))}${esc(ubic)}</p>` : ''}</div>
+<div class="price"><small>${t('Precio')}</small>${esc(precio)}</div></section>
+${feats.length ? `<ul class="feats">${feats.map(([i, x]) => `<li>${ic(i)}${esc(x)}</li>`).join('')}</ul>` : ''}
+${desc.length ? `<section class="desc"><h2>${t('Descripción')}</h2>${desc.map(d => `<p>${esc(d)}</p>`).join('')}</section>` : ''}
+${am.length ? `<section class="amen"><h2>${t('Comodidades')}</h2><ul>${am.map(a => `<li>${ic(amenIcon(a))}${esc(a)}</li>`).join('')}</ul></section>` : ''}
+${fs.length > 1 ? `<section class="gal"><h2>${t('Fotos')}</h2><div>${fs.slice(1, 7).map(u => `<img src="${esc(sized(u, 700))}" alt="">`).join('')}</div></section>` : ''}
+<section class="cta"><div><b>${t('¿Te interesa? Coordiná una visita con María.')}</b><span>WhatsApp ${esc(tel)} · ${mail}</span></div>
+<a href="${esc(url)}">${t('Ver todas las fotos y agendar visita')}<br><u>${esc(url.replace(/^https?:\/\//, ''))}</u></a></section>
+</body></html>`);
+  w.document.close();
+  const listo = () => Promise.all([w.document.fonts.ready, ...[...w.document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))]);
+  Promise.race([listo(), new Promise(r => setTimeout(r, 8000))]).then(() => { w.focus(); w.print(); });
 }
 function showHome(anchor) {
   const wasProp = !prop.hidden;
@@ -1300,6 +1362,7 @@ document.addEventListener('click', e => {
   if (th) { track('cambiar_foto', {propiedad: shotsTitle, como: 'miniatura'}); return setPhoto(+th.dataset.i); }
   const sh = t.closest('[data-share]');
   if (sh) return compartir(sh);
+  if (t.closest('[data-ficha]')) return ficha(propActual);
   if (t.closest('[data-full]') || (t.matches('#prop .viewer .main') && !swiped)) { track('ver_fotos_pantalla_completa', {propiedad: shotsTitle}); return openLb(); }
   if (t.closest('#lb .x') || t === lb) closeLb();
   swiped = false;
