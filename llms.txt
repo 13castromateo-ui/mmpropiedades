@@ -19,7 +19,7 @@ Acompaño a familias, propietarios e inversores en sus operaciones inmobiliarias
 - Asesoramiento: trámites, documentación, créditos hipotecarios y escribanía.
 - Visitas: se agendan desde la página de cada propiedad.
 
-## Propiedades disponibles (60, actualizado 2026-12-10)
+## Propiedades disponibles (67, actualizado 2026-12-11)
 
 - [Rotunda al Lago](https://mariamarquez.com.uy/propiedades/rotunda-al-lago.html): Apartamento en Ciudad de la Costa para venta · 1 dorm. · 1 baño · 22.1 m² · Desde USD 168.496
 - [Bellevue](https://mariamarquez.com.uy/propiedades/bellevue.html): Apartamento en Ciudad de la Costa para venta · 1 dorm. · 1 baño · 72.44 m² · Desde USD 238.000
@@ -81,3 +81,10 @@ Acompaño a familias, propietarios e inversores en sus operaciones inmobiliarias
 - [Venta Apartamento 21 de Setiembre](https://mariamarquez.com.uy/propiedades/venta-apartamento-21-de-setiembre.html): Apartamento en Punta Carretas para venta · 1 dorm. · 1 baño · 40 m² · USD 220.000
 - [Venta Casa con Piscina El Pinar](https://mariamarquez.com.uy/propiedades/venta-casa-con-piscina-el-pinar.html): Casa en Pinar para venta · 3 dorm. · 3 baños · 222 m² · USD 335.000
 - [Venta Casa en Lagomar a Estrenar](https://mariamarquez.com.uy/propiedades/venta-casa-en-lagomar-a-estrenar.html): Casa en Lagomar para venta · 2 dorm. · 1 baño · 63 m² · USD 175.000
+- [Palo Alto](https://mariamarquez.com.uy/propiedades/palo-alto.html): Apartamento en Carrasco para venta · 3 dorm. · 3 baños · 96 m² · Desde USD 369.000
+- [Bilú Rivera](https://mariamarquez.com.uy/propiedades/bilu-rivera.html): Apartamento en Carrasco para venta · 4 dorm. · 5 baños · 203.02 m² · Desde USD 1.292.000
+- [Oficinas Smart Riviera](https://mariamarquez.com.uy/propiedades/oficinas-smart-riviera.html): Oficina en Carrasco para venta · 1 baño · 59.6 - 282.2 m² · Desde USD 222.921
+- [Carrasco Hub](https://mariamarquez.com.uy/propiedades/carrasco-hub.html): Oficina en Carrasco para venta · 34.92 m² · Desde USD 180.000
+- [Jardines del Polo](https://mariamarquez.com.uy/propiedades/jardines-del-polo.html): Apartamento en Carrasco para venta · 3 dorm. · 4 baños · 168 m² · Desde USD 577.000
+- [Cala del Yacht - Torre 1](https://mariamarquez.com.uy/propiedades/cala-del-yacht-torre-1.html): Apartamento en Carrasco para venta · 1 dorm. · 1 baño · 42.95 m² · Desde USD 228.316
+- [Cala del Yacht - Torre 2](https://mariamarquez.com.uy/propiedades/cala-del-yacht-torre-2.html): Apartamento en Carrasco para venta · 1 dorm. · 1 baño · 45.88 m² · Desde USD 236.000
