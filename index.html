@@ -271,6 +271,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .pnav:active{transform:translateY(-50%) scale(.92)}
   .pnav svg{width:22px;height:22px;stroke:#262726}
   .pnav.prev{left:16px} .pnav.next{right:16px}
+  .clip{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;background:#0f100f}
+  :has(> .clip) > .chip{display:none} /* taparían los controles del video */
+  .thumbs .vid{position:relative}
+  .thumbs .vid::after{content:'';position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:rgba(15,16,15,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/24px no-repeat}
   .chip{position:absolute;bottom:16px;z-index:2;display:inline-flex;align-items:center;gap:.4rem;background:rgba(15,16,15,.72);color:#fff;font-size:.8rem;font-weight:600;padding:.4rem .8rem;border-radius:999px;border:0}
   .chip svg{width:15px;height:15px;stroke:currentColor}
   .pcount{left:16px}
@@ -732,6 +736,8 @@ const D = {
   'Pantalla completa': ['Full screen', 'Tela cheia'],
   'Fotos en pantalla completa': ['Full-screen photos', 'Fotos em tela cheia'],
   'Cerrar': ['Close', 'Fechar'],
+  'Ver video': ['Watch video', 'Ver vídeo'],
+  'Video de': ['Video of', 'Vídeo de'],
   'Elegí una foto': ['Choose a photo', 'Escolha uma foto'],
   'Ver foto {n}': ['See photo {n}', 'Ver foto {n}'],
   'Comodidades.': ['Amenities.', 'Comodidades.'],
@@ -897,6 +903,15 @@ function sized(u, w) {
 }
 // Columna "Fotos": varios links separados por enter, espacio o coma. La primera es la portada.
 const fotosDe = p => String(p.fotos || p.foto || '').split(/[\s,]+/).filter(u => /^https?:\/\/|\.(jpe?g|png|webp)$/i.test(u)).map(foto);
+// Columna "Video" o "Videos": links de Google Drive o YouTube. En la galería van como una foto más (su miniatura), después de la portada.
+const clips = new Map(); // miniatura -> reproductor
+const videosDe = p => String(p.videos || p.video || '').split(/[\s,]+/).map(u => {
+  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/), dr = /drive\.google\.com/.test(u) && u.match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/);
+  if (!yt && !dr) return '';
+  const mini = yt ? `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` : foto(u);
+  clips.set(mini, yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0` : `https://drive.google.com/file/d/${dr[1] || dr[2]}/preview`);
+  return mini;
+}).filter(Boolean);
 const cssUrl = u => `url("${String(u).replace(/["\\\n]/g, '')}")`;
 
 let waNumber = '';
@@ -1175,7 +1190,7 @@ let propActual = null; // la que está abierta, para el botón "Descargar ficha"
 function showProp(p) {
   if (!home.hidden) homeY = scrollY;
   propActual = p;
-  const fs = fotosDe(p), am = amenities(p), titulo = L(p, 'titulo'), desc = String(L(p, 'descripcion')).split(/\n+/).filter(s => s.trim());
+  const fs = fotosDe(p), medios = [...fs.slice(0, 1), ...videosDe(p), ...fs.slice(1)], am = amenities(p), titulo = L(p, 'titulo'), desc = String(L(p, 'descripcion')).split(/\n+/).filter(s => s.trim());
   const facts = [[t('PRECIO'), (p.precio || t('Consultar')) + (alqDe(p) && p.precio ? ' ' + t('/ mes') : '')], [t('DORMITORIOS'), norm(p.dormitorios).startsWith('mono') ? t('Monoambiente') : p.dormitorios],
     [t('BAÑOS'), p.banos], [t('SUPERFICIE'), num(p.metros) ? num(p.metros) + ' m²' : ''], [t('BARRIO'), p.barrio], [t('ENTREGA'), entregaDe(p) === 'obra' ? t('En obra') : entregaDe(p) ? t('Entrega inmediata') : '']].filter(f => f[1]);
   const otras = props.filter(o => o !== p && !cerrada(o)).slice(0, 3);
@@ -1194,15 +1209,15 @@ function showProp(p) {
         </div>
       </div>
     </section>
-    ${fs.length ? `<section style="padding-bottom:0"><div class="wrap">
+    ${medios.length ? `<section style="padding-bottom:0"><div class="wrap">
       <div class="viewer">
-        <img class="main" src="${esc(sized(fs[0], 1600))}" alt="${esc(titulo)} – ${t('foto')} 1" draggable="false">
-        ${fs.length > 1 ? `<button type="button" class="pnav prev" data-dir="-1" aria-label="${t('Foto anterior')}">${I.left}</button>
+        <img class="main" src="${esc(sized(medios[0], 1600))}" alt="${esc(titulo)} – ${t('foto')} 1" draggable="false">
+        ${medios.length > 1 ? `<button type="button" class="pnav prev" data-dir="-1" aria-label="${t('Foto anterior')}">${I.left}</button>
         <button type="button" class="pnav next" data-dir="1" aria-label="${t('Foto siguiente')}">${I.right}</button>
-        <span class="chip pcount">1 / ${fs.length}</span>` : ''}
+        <span class="chip pcount">1 / ${medios.length}</span>` : ''}
         <button type="button" class="chip" data-full>${I.expand}${t('Pantalla completa')}</button>
       </div>
-      ${thumbs(fs)}
+      ${thumbs(medios)}
     </div></section>` : ''}
     <section class="pd-sec"><div class="wrap pd${cerrada(p) ? ' solo' : ''}">
       <div class="pd-main">
@@ -1223,7 +1238,8 @@ function showProp(p) {
   jumpTop();
   if (usingKeyboard) prop.querySelector('h1').focus({preventScroll: true}); // en celulares el foco hacía bajar la pantalla hasta el título
   jumpTop();
-  setPhotos(fs, titulo);
+  setPhotos(medios, titulo);
+  showClip();
   const v = prop.querySelector('.viewer'); if (v) swipe(v);
   if (!cerrada(p)) booking(p);
   reveal(prop);
@@ -1309,8 +1325,14 @@ function showHome(anchor) {
 // Fotos: flechas, miniaturas para elegir, pantalla completa, teclado y deslizar con el dedo.
 const lb = document.getElementById('lb');
 let shots = [], cur = 0, shotsTitle = '';
-const thumbs = fs => fs.length > 1 ? `<div class="thumbs" role="group" aria-label="${t('Elegí una foto')}">${fs.map((u, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}" aria-label="${t('Ver foto {n}', {n: i + 1})}"><img src="${esc(sized(u, 300))}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
+const thumbs = fs => fs.length > 1 ? `<div class="thumbs" role="group" aria-label="${t('Elegí una foto')}">${fs.map((u, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}" ${clips.has(sized(u, 1600)) ? `class="vid" aria-label="${t('Ver video')}"` : `aria-label="${t('Ver foto {n}', {n: i + 1})}"`}><img src="${esc(sized(u, 300))}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
 function setPhotos(fs, title) { shots = fs.map(u => sized(u, 1600)); cur = 0; shotsTitle = title; }
+// Si lo elegido es un video, pone el reproductor encima de la miniatura; si no, lo saca (y así deja de sonar).
+function showClip() {
+  document.querySelectorAll('.clip').forEach(c => c.remove());
+  const src = clips.get(shots[cur]), box = lb.open ? lb.querySelector('.box') : prop.querySelector('.viewer');
+  if (src && box) box.insertAdjacentHTML('beforeend', `<iframe class="clip" src="${esc(src)}" title="${t('Video de')} ${esc(shotsTitle)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`);
+}
 function setPhoto(i) {
   if (!shots.length) return;
   cur = (i + shots.length) % shots.length;
@@ -1328,6 +1350,7 @@ function setPhoto(i) {
     if (on) row.scrollTo({left: b.offsetLeft - row.clientWidth / 2 + b.clientWidth / 2, behavior: calm ? 'instant' : 'smooth'});
   }));
   [cur + 1, cur - 1].forEach(j => { new Image().src = shots[(j + shots.length) % shots.length]; }); // precarga las vecinas
+  showClip();
 }
 function openLb() {
   if (!shots.length) return;
@@ -1346,7 +1369,7 @@ function openLb() {
   swipe(lb.querySelector('.box'));
 }
 function closeLb() { lb.close(); lenis?.start(); } // el evento 'close' llega tarde en algunos navegadores
-lb.addEventListener('close', () => lenis?.start());
+lb.addEventListener('close', () => { lenis?.start(); showClip(); });
 lb.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') track('cambiar_foto', {propiedad: shotsTitle, como: 'teclado'});
   if (e.key === 'ArrowRight') setPhoto(cur + 1);
