@@ -903,7 +903,7 @@ function sized(u, w) {
 }
 // Columna "Fotos": varios links separados por enter, espacio o coma. La primera es la portada.
 const fotosDe = p => String(p.fotos || p.foto || '').split(/[\s,]+/).filter(u => /^https?:\/\/|\.(jpe?g|png|webp)$/i.test(u)).map(foto);
-// Columna "Video" o "Videos": links de Google Drive o YouTube. En la galería van como una foto más (su miniatura), después de la portada.
+// Columna "Video" o "Videos": links de Google Drive o YouTube. En la galería van como una foto más (su miniatura), al final.
 const clips = new Map(); // miniatura -> reproductor
 const videosDe = p => String(p.videos || p.video || '').split(/[\s,]+/).map(u => {
   const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/), dr = /drive\.google\.com/.test(u) && u.match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/);
@@ -1190,7 +1190,7 @@ let propActual = null; // la que está abierta, para el botón "Descargar ficha"
 function showProp(p) {
   if (!home.hidden) homeY = scrollY;
   propActual = p;
-  const fs = fotosDe(p), medios = [...fs.slice(0, 1), ...videosDe(p), ...fs.slice(1)], am = amenities(p), titulo = L(p, 'titulo'), desc = String(L(p, 'descripcion')).split(/\n+/).filter(s => s.trim());
+  const fs = fotosDe(p), medios = [...fs, ...videosDe(p)], am = amenities(p), titulo = L(p, 'titulo'), desc = String(L(p, 'descripcion')).split(/\n+/).filter(s => s.trim());
   const facts = [[t('PRECIO'), (p.precio || t('Consultar')) + (alqDe(p) && p.precio ? ' ' + t('/ mes') : '')], [t('DORMITORIOS'), norm(p.dormitorios).startsWith('mono') ? t('Monoambiente') : p.dormitorios],
     [t('BAÑOS'), p.banos], [t('SUPERFICIE'), num(p.metros) ? num(p.metros) + ' m²' : ''], [t('BARRIO'), p.barrio], [t('ENTREGA'), entregaDe(p) === 'obra' ? t('En obra') : entregaDe(p) ? t('Entrega inmediata') : '']].filter(f => f[1]);
   const otras = props.filter(o => o !== p && !cerrada(o)).slice(0, 3);
