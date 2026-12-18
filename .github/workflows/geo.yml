@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 scripts/geo.py
       - name: Guardar cambios
+        id: guardar
         run: |
           git add -A . propiedades sitemap.xml llms.txt
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
@@ -28,9 +29,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Actualizar propiedades desde la planilla"
           git push
+          echo "nuevo=1" >> "$GITHUB_OUTPUT"
       - name: Avisar a Bing
-        if: success()
+        if: steps.guardar.outputs.nuevo == '1'  # solo si esta vuelta guardó algo
         run: |
-          if [ "$(git log -1 --format=%s)" != "Actualizar propiedades desde la planilla" ]; then echo "Sin cambios nuevos"; exit 0; fi
           sleep 90  # espera a que GitHub publique la web antes de avisar
           python3 scripts/indexnow.py
